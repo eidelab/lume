@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lume: se lyset før du kjøper pæra</title>
+  <meta name="description" content="Se hvordan et rom ser ut med ulike lyspærer, og lær hva lumen, kelvin og watt på pakken betyr. Et designkonsept av Eide Studio.">
+  <meta name="theme-color" content="#121212">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='5' fill='%23121212'/%3E%3Cellipse cx='10' cy='9' rx='5.5' ry='4.2' fill='%23ffd9a8'/%3E%3Crect x='8.6' y='12.5' width='2.8' height='3.5' rx='1.2' fill='%23ece7df'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#tallene">Hopp til forklaringen</a>
+
+  <header class="nav" id="nav">
+    <a class="nav__mark" href="#rommet" aria-label="Lume, til toppen">Lume</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+        <li><a href="#rommet">Rommet</a></li>
+        <li><a href="#tallene">Tallene på pakken</a></li>
+        <li><a href="#watt">Watt før og nå</a></li>
+      </ul>
+    </nav>
+    <a class="nav__help" href="#tallene">Hva betyr tallene?</a>
+  </header>
+
+  <main>
+    <!-- the room photo, relit in WebGL for the chosen light colour and brightness -->
+    <section class="hero" id="rommet" aria-labelledby="hero-title">
+      <canvas class="room" id="room" role="img" aria-label="Et rolig rom om kvelden med en papirlampe, en skjenk i eik og en vase. Lampen er det eneste lyset."></canvas>
+      <div class="scrim" aria-hidden="true"></div>
+
+      <div class="panel">
+        <h1 class="sr-only" id="hero-title">Lume: se hvordan rommet ser ut med ulike lyspærer</h1>
+
+        <div class="readout">
+          <p class="readout__k"><span id="kVal">2 700</span><small>K</small></p>
+          <p class="readout__name" id="kName">Varmhvit</p>
+          <p class="readout__desc" id="kDesc">Mykt og gyllent. Passer i stua og på soverommet.</p>
+        </div>
+
+        <div class="controls">
+          <div class="slider">
+            <label class="slider__label" for="k">Lysfarge <span>kelvin (K)</span></label>
+            <input type="range" id="k" min="0" max="1000" step="1" value="500" aria-valuetext="2700 kelvin, varmhvit">
+            <span class="slider__track" id="track" aria-hidden="true"></span>
+          </div>
+          <div class="presets" id="presets" role="group" aria-label="Velg lysfarge"></div>
+
+          <div class="slider slider--lm">
+            <label class="slider__label" for="lm">Lysstyrke <span>lumen (lm)</span></label>
+            <input type="range" id="lm" min="0" max="4" step="1" value="2" aria-valuetext="806 lumen, som en gammel 60 watt pære">
+            <span class="slider__track slider__track--lm" aria-hidden="true"></span>
+          </div>
+          <div class="presets presets--lm" id="lmPresets" role="group" aria-label="Velg lysstyrke"></div>
+        </div>
+
+        <aside class="pack" id="pack" aria-labelledby="packToggle">
+          <h2 class="pack__title"><button class="pack__head" id="packToggle" type="button" aria-expanded="true" aria-controls="packBody">Slik står det på pakken <span aria-hidden="true">+</span></button></h2>
+          <p class="pack__lm"><span id="pLm">806</span> <small>lm</small> <span class="pack__sum" id="pSum">7,5 W · som 60 W</span></p>
+          <div class="pack__body" id="packBody">
+            <dl class="pack__rows">
+              <div><dt>Lysfarge</dt><dd id="pK">2 700 K · varmhvit</dd></div>
+              <div><dt>Bruker</dt><dd id="pW">7,5 W</dd></div>
+              <div><dt>Like lys som</dt><dd id="pEq">gammel 60 W pære</dd></div>
+              <div><dt>Strøm i året<sup>*</sup></dt><dd id="pCost">12 kr <span>(gammel pære 99 kr)</span></dd></div>
+            </dl>
+            <div class="pack__class" id="pClass" role="img" aria-label="Energiklasse F, på en skala fra A til G">
+              <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span class="is-on">F</span><span>G</span>
+            </div>
+            <p class="pack__note"><b>Lumen</b> er hvor mye lys pæra gir. <b>Watt</b> er hvor mye strøm den bruker. Kjøp etter lumen, ikke watt.</p>
+            <p class="pack__fine">* Med 3 timer om dagen og 1,50 kr per kWh. Vanlige LED-pærer får energiklasse E eller F. Skalaen ble strengere i 2021, så A og B er sjeldne.</p>
+          </div>
+        </aside>
+      </div>
+
+      <button class="power" id="power" type="button" aria-pressed="true"><span class="power__dot" aria-hidden="true"></span><span id="powerText">Lyset er på</span></button>
+      <a class="hero__more" href="#tallene">Hva betyr lumen, kelvin og watt? <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <div class="explain">
+      <!-- 1. the three numbers -->
+      <section class="sect" id="tallene" aria-labelledby="t-title">
+        <p class="eyebrow">Tallene på pakken</p>
+        <h2 id="t-title">Tre tall. Tre forskjellige ting.</h2>
+        <p class="lead">På hver lyspærepakke står det tre tall. Bare ett av dem sier hvor mye lys du får. Prøv dem her.</p>
+
+        <div class="cards">
+          <!-- lumen -->
+          <article class="card" aria-labelledby="c-lm">
+            <p class="card__unit" aria-hidden="true">lm</p>
+            <h3 id="c-lm">Lumen</h3>
+            <p class="card__what">= <b>hvor mye lys</b></p>
+            <div class="viz viz--lm" aria-hidden="true">
+              <span class="viz__glow" id="lmGlow"></span>
+              <svg class="viz__bulb" viewBox="0 0 60 90"><path d="M30 6a22 22 0 0 0-13 40c3 2 5 6 5 10v4h16v-4c0-4 2-8 5-10A22 22 0 0 0 30 6z" fill="#fff8e8" stroke="#1b1a18" stroke-width="1.5"/><path d="M22 66h16M23 72h14M26 78h8" stroke="#1b1a18" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <p class="card__value" aria-hidden="true"><span id="lmVal">806</span> lm</p>
+            <input class="card__range" type="range" id="lmCard" min="0" max="4" step="1" value="2" aria-label="Lumen" aria-valuetext="806 lumen">
+            <p class="card__say" id="lmSay" aria-live="polite">Som en gammel 60 W pære. Den vanligste, og passer i de fleste lamper.</p>
+            <p class="card__rule">Jo høyere tall, jo mer lys.</p>
+          </article>
+
+          <!-- kelvin -->
+          <article class="card" aria-labelledby="c-k">
+            <p class="card__unit" aria-hidden="true">K</p>
+            <h3 id="c-k">Kelvin</h3>
+            <p class="card__what">= <b>hvilken farge lyset har</b></p>
+            <div class="viz viz--k" aria-hidden="true">
+              <span class="viz__swatch" id="kSwatch"></span>
+            </div>
+            <p class="card__value" aria-hidden="true"><span id="kCardVal">2 700</span> K</p>
+            <input class="card__range card__range--k" type="range" id="kCard" min="0" max="1000" value="500" aria-label="Kelvin" aria-valuetext="2700 kelvin, varmhvit">
+            <p class="card__say" id="kSay" aria-live="polite">Varmhvit. Mykt og gyllent, det de fleste vil ha i stua.</p>
+            <p class="card__rule">Lavt tall gir varmt, gult lys. Høyt tall gir kaldt, blått lys.</p>
+          </article>
+
+          <!-- watt -->
+          <article class="card" aria-labelledby="c-w">
+            <p class="card__unit" aria-hidden="true">W</p>
+            <h3 id="c-w">Watt</h3>
+            <p class="card__what">= <b>hvor mye strøm pæra bruker</b></p>
+            <div class="viz viz--w" aria-hidden="true">
+              <div class="meter"><span class="meter__fill" id="wFill"></span></div>
+              <p class="meter__lm">Like mye lys i begge: 806 lm</p>
+            </div>
+            <p class="card__value" aria-hidden="true"><span id="wVal">7,5</span> W</p>
+            <div class="toggle" role="group" aria-label="Type pære">
+              <button type="button" id="wLed" aria-pressed="true">LED</button>
+              <button type="button" id="wOld" aria-pressed="false">Gammel pære</button>
+            </div>
+            <p class="card__say" id="wSay" aria-live="polite">En LED-pære bruker 7,5 W til dette lyset. Det koster ca. 12 kr i året.</p>
+            <p class="card__rule">Watt sier hvor mye strøm pæra bruker, ikke hvor mye lys den gir.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. old watt vs new -->
+      <section class="sect sect--watt" id="watt" aria-labelledby="w-title">
+        <p class="eyebrow">Watt før og nå</p>
+        <h2 id="w-title">Før så vi på watt. Nå ser vi på lumen.</h2>
+        <p class="lead">Gamle glødepærer gjorde nesten all strømmen om til varme. De var omtrent like dårlige alle sammen, så watt sa ganske godt hvor mye lys du fikk. En LED-pære gir det samme lyset med en åttendedel av strømmen. Derfor sier watt ikke lenger noe om lyset.</p>
+
+        <div class="convert">
+          <h3 class="convert__q" id="convQ">Hvilken pære pleide du å kjøpe?</h3>
+          <div class="convert__pick" role="group" aria-labelledby="convQ" id="convPick"></div>
+
+          <div class="compare" aria-live="polite">
+            <div class="bulb bulb--old">
+              <p class="bulb__kind">Gammel glødepære</p>
+              <p class="bulb__w"><span id="oW">60</span> W</p>
+              <div class="bar" aria-hidden="true"><span id="oBar"></span></div>
+              <dl class="bulb__facts">
+                <div><dt>Lys</dt><dd><span id="oLm">806</span> lm</dd></div>
+                <div><dt>Strøm i året*</dt><dd><span id="oKr">99</span> kr</dd></div>
+                <div><dt>Varer</dt><dd>ca. 1 000 timer</dd></div>
+              </dl>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="bulb bulb--led">
+              <p class="bulb__kind">Kjøp denne LED-pæra</p>
+              <p class="bulb__w"><span id="nLm">806</span> lm</p>
+              <div class="bar bar--led" aria-hidden="true"><span id="nBar"></span></div>
+              <dl class="bulb__facts">
+                <div><dt>Bruker</dt><dd><span id="nW">7,5</span> W</dd></div>
+                <div><dt>Strøm i året*</dt><dd><span id="nKr">12</span> kr</dd></div>
+                <div><dt>Varer</dt><dd>ca. 15 000 timer</dd></div>
+              </dl>
+            </div>
+          </div>
+          <p class="convert__bars">Stolpene viser hvor mye strøm pærene bruker.</p>
+          <p class="convert__save" id="convSave">Samme lys. Du sparer ca. <b>87 kr i året</b> per pære, og den varer 15 ganger lenger.</p>
+          <p class="convert__fine">* Med 3 timer om dagen og 1,50 kr per kWh.</p>
+          <a class="btn" href="#rommet" id="tryRoom">Se dette lyset i rommet <span aria-hidden="true">↑</span></a>
+        </div>
+      </section>
+
+      <!-- 3. the rule of thumb -->
+      <section class="sect sect--rule" aria-labelledby="r-title">
+        <h2 id="r-title" class="eyebrow">Huskeregel</h2>
+        <ol class="rule">
+          <li><b>Lumen</b><span>hvor mye lys</span><em>Kjøp etter denne.</em></li>
+          <li><b>Kelvin</b><span>hvilken farge</span><em>Rundt 2 700 K hjemme, 4 000 K på jobb.</em></li>
+          <li><b>Watt</b><span>hvor mye strøm</span><em>Jo lavere, jo billigere i bruk.</em></li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p>Lume er fiktivt, et designkonsept av Eide Studio.</p>
+  </footer>
+
+  <script src="main.js"></script>
+  <script src="explain.js"></script>
+</body>
+</html>
